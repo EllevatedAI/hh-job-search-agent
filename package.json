@@ -1,0 +1,17 @@
+{
+  "name": "hh-job-search-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Методичка и ИИ-агент для поиска работы через hh.ru: резюме, отбор вакансий, письма, анкеты, переписка, собеседования. Отправляет всегда человек.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check-resume": "node tools/check-resume.mjs",
+    "score": "node tools/score-vacancies.mjs",
+    "brief": "node tools/letter-brief.mjs",
+    "check-letter": "node tools/check-letter.mjs",
+    "pdf": "node tools/md-to-pdf.mjs"
+  }
+}
