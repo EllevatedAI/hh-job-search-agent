@@ -9,7 +9,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readText, parseFrontmatter, parseArgs, isMain, writeOut } from './lib/md.mjs';
+import { readText, parseFrontmatter, parseArgs, isMain, writeOut, localDate, isoLocal } from './lib/md.mjs';
 import { DEFAULTS } from './lib/scoring-defaults.mjs';
 
 export function loadConfig(file) {
@@ -36,7 +36,8 @@ export function parseSalary(raw, kursy = DEFAULTS.kursy) {
 
 export function ageDays(published, today) {
   if (!published) return null;
-  const p = new Date(published);
+  let p;
+  try { p = localDate(String(published).slice(0, 10)); } catch { return null; }
   if (Number.isNaN(p.getTime())) return null;
   return Math.max(0, Math.floor((today - p) / 86400000));
 }
@@ -118,7 +119,7 @@ export function rankVacancies(dir, cfg, today) {
 }
 
 export function toMarkdown({ passed, low, stopped, total }, cfg, today) {
-  const d = today.toISOString().slice(0, 10);
+  const d = isoLocal(today);
   const name = (x) => (x.v.ssylka ? `[${x.v.nazvanie}](${x.v.ssylka})` : x.v.nazvanie);
   const lines = [
     `# Отбор вакансий на ${d}`,
@@ -156,7 +157,7 @@ if (isMain(import.meta.url)) {
   let md;
   try {
     const cfg = loadConfig(opt.config);
-    const today = opt.segodnya ? new Date(opt.segodnya) : new Date();
+    const today = localDate(opt.segodnya);
     md = toMarkdown(rankVacancies(pos[0], cfg, today), cfg, today);
   } catch (e) {
     console.error(`Не смог прочитать: ${e.message}`);

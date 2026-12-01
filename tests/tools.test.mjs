@@ -218,3 +218,19 @@ test('PDF: пометки и шапка вырезаются, разметка �
   assert.ok(!html.includes('зарплата'));
   assert.ok(html.includes('<h1>Имя</h1>') && html.includes('<b>жирный</b>'));
 });
+
+test('дата из --segodnya — местная полночь, без сдвига на день и месяц', async () => {
+  const { localDate, isoLocal } = await import('../tools/lib/md.mjs');
+  const d = localDate('2026-12-01');
+  assert.equal(d.getMonth(), 11);
+  assert.equal(d.getDate(), 1);
+  assert.equal(isoLocal(d), '2026-12-01');
+  assert.throws(() => localDate('01.12.2026'));
+});
+
+test('письмо: машинное время ловится, дроби и проценты — нет', () => {
+  const bad = checkLetter(letter(BASE + '\nСозвонимся завтра в 15:00 МСК?'));
+  assert.ok(bad.errors.some((e) => /Машинная дата/.test(e.msg)), bad.toMarkdown());
+  const ok = checkLetter(letter(BASE));
+  assert.ok(!ok.errors.some((e) => /Машинная дата/.test(e.msg)), ok.toMarkdown());
+});

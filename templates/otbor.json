@@ -2,9 +2,7 @@
   "_как": "Перекрывает значения по умолчанию из tools/lib/scoring-defaults.mjs. Любое поле можно не указывать. Скопируйте в my/otbor.json.",
   "porog": 18,
   "segmenty": {
-    "marketpleysy": 15,
-    "marketing": 5,
-    "pm": 0
+    "moya-rol": 0
   },
   "top_segmenty": [],
   "kursy": { "$": 90, "€": 100 },

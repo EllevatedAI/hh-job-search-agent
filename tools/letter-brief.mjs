@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readText, parseFrontmatter, stripInternal, parseArgs, isMain, writeOut } from './lib/md.mjs';
+import { readText, parseFrontmatter, stripInternal, parseArgs, isMain, writeOut, localDate, isoLocal } from './lib/md.mjs';
 import { parseSalary } from './score-vacancies.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,7 +81,7 @@ if (isMain(import.meta.url)) {
     const [vacPath, resPath] = pos;
     const brief = buildBrief(vacPath, resPath, { facts: opt.fakty });
     const dir = opt.papka ?? path.join(path.dirname(path.dirname(path.resolve(vacPath))), 'pisma');
-    const date = new Date().toISOString().slice(0, 10);
+    const date = isoLocal(localDate(opt.segodnya));
     const slug = path.basename(vacPath, '.md');
     const briefFile = path.join(dir, `${date}-${slug}.brief.md`);
     const draftFile = path.join(dir, `${date}-${slug}.md`);
@@ -93,7 +93,8 @@ if (isMain(import.meta.url)) {
       head.push('---', '', '');
       writeOut(draftFile, head.join('\n'));
     }
-    console.log(`Бриф: ${briefFile}\nЧерновик: ${draftFile}\nДальше: агент пишет письмо в черновик → node tools/check-letter.mjs ${draftFile}`);
+    const show = (p) => path.relative(process.cwd(), p).replace(/\\/g, '/');
+    console.log(`Бриф: ${show(briefFile)}\nЧерновик: ${show(draftFile)}\nДальше: агент пишет письмо в черновик → node tools/check-letter.mjs ${show(draftFile)}`);
   } catch (e) {
     console.error(`Не смог прочитать: ${e.message}`);
     process.exit(2);

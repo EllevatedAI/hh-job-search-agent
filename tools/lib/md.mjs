@@ -100,6 +100,19 @@ export function normNumber(s) {
   return String(Number(n));
 }
 
+// «2026-12-01» → полночь по МЕСТНОМУ времени. new Date('2026-12-01') даёт полночь UTC,
+// и восточнее Гринвича getMonth() уже местный — месяц и день «уезжают».
+export function localDate(s) {
+  if (!s) { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) throw new Error(`Дата «${s}» — нужен формат ГГГГ-ММ-ДД`);
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+}
+
+export function isoLocal(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 // «12000» → «12 000», «4.8» → «4,8» — для сообщений человеку, обычными пробелами.
 export function fmtNumber(n) {
   const [int, frac] = String(n).split('.');

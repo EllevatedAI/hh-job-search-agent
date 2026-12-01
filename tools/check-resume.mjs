@@ -12,20 +12,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   readText, parseFrontmatter, stripInternal, sections, findSection, factNumbers,
-  parseJobs, monthsBetween, sameCompany, resolveFrom, parseArgs, isMain, writeOut, fmtNumber, plural,
+  parseJobs, monthsBetween, sameCompany, resolveFrom, parseArgs, isMain, writeOut, fmtNumber, plural, localDate,
 } from './lib/md.mjs';
 import { Report } from './lib/report.mjs';
 
 const CROWN_RE = /(сооснователь|основатель|со-основатель|co-?founder|founder|\bceo\b|владел[а-яё]*|собственник|совладел[а-яё]*|мой бренд|моя компания|мой бизнес|собственн[а-яё]+ бизнес|собственн[а-яё]+ бренд|свой бренд|свой бизнес)/i;
 const REVENUE_RE = /оборот[а-яё]*[^.\n]{0,40}\d|выручк[а-яё]*[^.\n]{0,40}\d/i;
-const KITCHEN_RE = /(TODO|TBD|\{[^}]+\}|\[\[|<\/?think>|внутренн[а-яё]+ пометк|не уходит работодателю|tier\s?[ab]\b)/i;
+const KITCHEN_RE = /(TODO|TBD|\{[^}]+\}|\[\[|<\/?think>|внутренн[а-яё]+ пометк|не уходит работодателю|внутренн[а-яё]+ заметк)/i;
 
 export function checkResume(file, opts = {}) {
   const text = readText(file);
   const { data: fm, body: rawBody } = parseFrontmatter(text);
   const body = stripInternal(rawBody);
   const secs = sections(body);
-  const today = opts.today ? new Date(opts.today) : new Date();
+  const today = opts.today instanceof Date ? opts.today : localDate(opts.today);
   const now = { y: today.getFullYear(), m: today.getMonth() + 1 };
   const r = new Report(`Проверка резюме: ${path.basename(file)}`);
 
